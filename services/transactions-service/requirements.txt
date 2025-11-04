@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy==1.4.49
+pydantic
+python-dotenv
+psycopg2-binary
+python-multipart
+pandas
+scikit-learn
+joblib
+python-jose[cryptography]

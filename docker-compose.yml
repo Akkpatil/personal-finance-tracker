@@ -1,0 +1,51 @@
+# docker-compose.yml
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: pf_user
+      POSTGRES_PASSWORD: pf_pass
+      POSTGRES_DB: pf_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  auth-service:
+    build: ./services/auth-service
+    env_file: ./services/auth-service/.env.example
+    depends_on:
+      - postgres
+    ports:
+      - "8001:8001"
+
+  transactions-service:
+    build: ./services/transactions-service
+    env_file: ./services/transactions-service/.env.example
+    depends_on:
+      - postgres
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./services/transactions-service/app/ml:/app/ml
+
+  ai-service:
+    build: ./services/ai-service
+    env_file: ./services/ai-service/.env.example
+    ports:
+      - "8003:8003"
+    depends_on:
+      - postgres
+
+  worker:
+    build: ./services/worker-service
+    env_file: ./services/worker-service/.env.example
+    depends_on:
+      - transactions-service
+      - ai-service
+      - postgres
+
+volumes:
+  pgdata:
